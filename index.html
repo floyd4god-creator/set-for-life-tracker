@@ -301,6 +301,74 @@
     margin-top: 1rem;
   }
 
+  .toolbar {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.7rem;
+  }
+  .tool-btn {
+    flex: 1;
+    background: rgba(246,240,222,0.07);
+    border: 1px solid rgba(246,240,222,0.18);
+    color: var(--cream);
+    border-radius: 9px;
+    padding: 0.55rem 0.5rem;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+  .tool-btn:active { background: rgba(246,240,222,0.14); }
+
+  /* ---------- STORE BREAKDOWN ---------- */
+  .store-card {
+    background: var(--cream);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 0.7rem 0.85rem;
+    margin-bottom: 0.5rem;
+  }
+  .store-row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .store-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--forest);
+  }
+  .store-winrate {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .store-winrate.pos { color: var(--win-green); }
+  .store-winrate.neg { color: var(--loss-red); }
+  .store-sub {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--ink-soft);
+    margin-top: 0.3rem;
+    display: flex;
+    gap: 0.7rem;
+    flex-wrap: wrap;
+  }
+  .store-bar-track {
+    margin-top: 0.4rem;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(28,38,32,0.1);
+    overflow: hidden;
+  }
+  .store-bar-fill {
+    height: 100%;
+    background: var(--win-green);
+    border-radius: 999px;
+  }
+
   @media (max-width: 420px) {
     .hero h1 { font-size: 1.3rem; }
     .net-figure .amount { font-size: 2.1rem; }
@@ -322,6 +390,12 @@
       <div class="stat"><span class="n" id="statWon">$0</span><span class="l">Won</span></div>
       <div class="stat"><span class="n" id="statTickets">0</span><span class="l">Tickets</span></div>
     </div>
+  </div>
+
+  <div class="toolbar">
+    <button type="button" class="tool-btn" id="exportBtn">⬇ Export backup</button>
+    <button type="button" class="tool-btn" id="importBtn">⬆ Import backup</button>
+    <input type="file" id="importFile" accept="application/json" hidden>
   </div>
 
   <div class="panel">
@@ -359,6 +433,12 @@
   </div>
 
   <div id="logList"></div>
+
+  <div class="log-header">
+    <h2>By store</h2>
+  </div>
+  <div id="storeList"></div>
+
   <p class="status-msg" id="statusMsg"></p>
 
 </div>
@@ -454,6 +534,51 @@
         saveEntries();
       });
     });
+
+    renderStoreBreakdown();
+  }
+
+  function renderStoreBreakdown() {
+    const byStore = {};
+    entries.forEach(e => {
+      const key = e.place.trim().toLowerCase();
+      if (!byStore[key]) byStore[key] = { name: e.place.trim(), spent: 0, won: 0, count: 0, wins: 0 };
+      byStore[key].spent += e.cost;
+      byStore[key].won += e.won;
+      byStore[key].count += 1;
+      if (e.won > e.cost) byStore[key].wins += 1;
+    });
+
+    const stores = Object.values(byStore).sort((a, b) => b.count - a.count);
+    const el = document.getElementById('storeList');
+
+    if (stores.length === 0) {
+      el.innerHTML = '<div class="empty">No store data yet.</div>';
+      return;
+    }
+
+    el.innerHTML = stores.map(s => {
+      const net = s.won - s.spent;
+      const winRate = s.count ? Math.round((s.wins / s.count) * 100) : 0;
+      const netClass = net >= 0 ? 'pos' : 'neg';
+      return `
+        <div class="store-card">
+          <div class="store-row-top">
+            <span class="store-name">${escapeHtml(s.name)}</span>
+            <span class="store-winrate ${netClass}">${winRate}% win rate</span>
+          </div>
+          <div class="store-sub">
+            <span>${s.count} ticket${s.count === 1 ? '' : 's'}</span>
+            <span class="cost">−${fmtMoney(s.spent)}</span>
+            <span class="won">+${fmtMoney(s.won)}</span>
+            <span class="${netClass === 'pos' ? 'won' : 'cost'}">net ${fmtMoney(net)}</span>
+          </div>
+          <div class="store-bar-track">
+            <div class="store-bar-fill" style="width:${winRate}%; background:${net >= 0 ? 'var(--win-green)' : 'var(--loss-red)'}"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
   }
 
   function escapeHtml(str) {
@@ -481,6 +606,51 @@
 
   // default date to today
   document.getElementById('date').valueAsDate = new Date();
+
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const stamp = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `set-for-life-backup-${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('importBtn').addEventListener('click', () => {
+    document.getElementById('importFile').click();
+  });
+
+  document.getElementById('importFile').addEventListener('change', (ev) => {
+    const file = ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const imported = JSON.parse(reader.result);
+        if (!Array.isArray(imported)) throw new Error('bad format');
+        const existingIds = new Set(entries.map(e => e.id));
+        let added = 0;
+        imported.forEach(item => {
+          if (item && typeof item.cost === 'number' && !existingIds.has(item.id)) {
+            entries.push(item);
+            existingIds.add(item.id);
+            added++;
+          }
+        });
+        render();
+        saveEntries();
+        setStatus(`Imported ${added} ticket${added === 1 ? '' : 's'}.`, false);
+      } catch (err) {
+        setStatus('That file could not be read as a backup.', true);
+      }
+    };
+    reader.readAsText(file);
+    ev.target.value = '';
+  });
 
   loadEntries();
 </script>
