@@ -201,6 +201,43 @@
     opacity: 0.7;
   }
 
+  .tab-bar {
+    display: flex;
+    gap: 0.4rem;
+    margin: 1.15rem 0 0.7rem;
+    background: rgba(246,240,222,0.06);
+    border: 1px solid rgba(246,240,222,0.14);
+    border-radius: 11px;
+    padding: 0.3rem;
+  }
+  .tab-btn {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--cream-dim);
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    padding: 0.55rem 0.4rem;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+  }
+  .tab-btn.active {
+    background: var(--forest-light);
+    color: var(--gold-bright);
+  }
+  .tab-count {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 600;
+    opacity: 0.85;
+  }
+
   .empty {
     text-align: center;
     padding: 1.8rem 1rem;
@@ -427,17 +464,17 @@
     </form>
   </div>
 
-  <div class="log-header">
-    <h2>Ticket log</h2>
-    <span class="count" id="logCount">0 entries</span>
+  <div class="tab-bar">
+    <button type="button" class="tab-btn active" id="tabTickets">Tickets <span class="tab-count" id="logCount">0</span></button>
+    <button type="button" class="tab-btn" id="tabStores">By Store</button>
   </div>
 
-  <div id="logList"></div>
-
-  <div class="log-header">
-    <h2>By store</h2>
+  <div id="ticketsView">
+    <div id="logList"></div>
   </div>
-  <div id="storeList"></div>
+  <div id="storesView" style="display:none;">
+    <div id="storeList"></div>
+  </div>
 
   <p class="status-msg" id="statusMsg"></p>
 
@@ -492,8 +529,7 @@
     netEl.textContent = fmtMoney(net);
     netEl.className = 'amount ' + (net > 0 ? 'pos' : net < 0 ? 'neg' : 'zero');
 
-    document.getElementById('logCount').textContent =
-      entries.length + (entries.length === 1 ? ' entry' : ' entries');
+    document.getElementById('logCount').textContent = entries.length;
 
     const list = document.getElementById('logList');
     if (sorted.length === 0) {
@@ -606,6 +642,20 @@
 
   // default date to today
   document.getElementById('date').valueAsDate = new Date();
+
+  document.getElementById('tabTickets').addEventListener('click', () => {
+    document.getElementById('tabTickets').classList.add('active');
+    document.getElementById('tabStores').classList.remove('active');
+    document.getElementById('ticketsView').style.display = '';
+    document.getElementById('storesView').style.display = 'none';
+  });
+
+  document.getElementById('tabStores').addEventListener('click', () => {
+    document.getElementById('tabStores').classList.add('active');
+    document.getElementById('tabTickets').classList.remove('active');
+    document.getElementById('storesView').style.display = '';
+    document.getElementById('ticketsView').style.display = 'none';
+  });
 
   document.getElementById('exportBtn').addEventListener('click', () => {
     const blob = new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' });
