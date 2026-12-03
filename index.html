@@ -2,707 +2,176 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scratchers</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Set for Life">
-<meta name="theme-color" content="#0A2B20">
-<title>Set for Life — Ticket Log</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="apple-mobile-web-app-title" content="Scratchers">
+<meta name="theme-color" content="#123B34">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
 <style>
-  :root {
-    --forest-deep: #0A2B20;
-    --forest: #123A2C;
-    --forest-light: #1B4E3B;
-    --gold: #D4A72C;
-    --gold-bright: #EFC94C;
-    --cream: #F6F0DE;
-    --cream-dim: #E9E0C6;
-    --ink: #1C2620;
-    --ink-soft: #4A5750;
-    --win-green: #2F7A4F;
-    --loss-red: #A6402F;
-    --line: rgba(28, 38, 32, 0.14);
+  :root{
+    --deep:#123B34; --deep2:#1A4D44; --gold:#E3B23C; --paper:#F7F5EF;
+    --card:#FFFFFF; --ink:#1D2321; --soft:#6B736F; --line:#E4E1D8; --red:#B5432F;
   }
-
-  * { box-sizing: border-box; }
-
-  body {
-    margin: 0;
-    font-family: 'Inter', sans-serif;
-    background:
-      radial-gradient(circle at 15% 8%, rgba(212,167,44,0.10), transparent 40%),
-      radial-gradient(circle at 85% 90%, rgba(212,167,44,0.06), transparent 45%),
-      var(--forest-deep);
-    color: var(--cream);
-    min-height: 100vh;
-    padding-bottom: 4rem;
-  }
-
-  .wrap { max-width: 640px; margin: 0 auto; padding: 1.1rem 0.9rem 1.75rem; overflow-x: hidden; }
-
-  /* ---------- HERO ---------- */
-  .hero {
-    position: relative;
-    background: linear-gradient(155deg, var(--forest) 0%, var(--forest-deep) 100%);
-    border: 1px solid rgba(212,167,44,0.35);
-    border-radius: 16px;
-    padding: 1.1rem 1.1rem 1rem;
-    overflow: hidden;
-  }
-  .hero::before {
-    content: "";
-    position: absolute; inset: 0;
-    background-image: repeating-linear-gradient(115deg, rgba(212,167,44,0.05) 0 2px, transparent 2px 26px);
-    pointer-events: none;
-  }
-  .eyebrow {
-    font-family: 'IBM Plex Mono', monospace;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    font-size: 0.62rem;
-    color: var(--gold-bright);
-    margin: 0 0 0.25rem;
-  }
-  .hero h1 {
-    font-family: 'Archivo Black', sans-serif;
-    font-size: 1.2rem;
-    line-height: 1.15;
-    margin: 0 0 0.75rem;
-    letter-spacing: 0.01em;
-  }
-  .hero h1 span { color: var(--gold-bright); }
-
-  .net-figure { display: flex; align-items: baseline; gap: 0.45rem; flex-wrap: wrap; }
-  .net-figure .label { font-size: 0.7rem; color: var(--cream-dim); opacity: 0.75; }
-  .net-figure .amount {
-    font-family: 'Archivo Black', sans-serif;
-    font-size: 2.1rem;
-    line-height: 1;
-  }
-  .amount.pos { color: var(--gold-bright); }
-  .amount.neg { color: #E8A98C; }
-  .amount.zero { color: var(--cream); }
-
-  .stat-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.5rem;
-    margin-top: 0.85rem;
-  }
-  .stat {
-    background: rgba(246,240,222,0.06);
-    border: 1px solid rgba(246,240,222,0.12);
-    border-radius: 9px;
-    padding: 0.5rem 0.4rem;
-    text-align: center;
-  }
-  .stat .n {
-    font-family: 'IBM Plex Mono', monospace;
-    font-weight: 600;
-    font-size: 1rem;
-    display: block;
-  }
-  .stat .l {
-    font-size: 0.6rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--cream-dim);
-    opacity: 0.7;
-  }
-
-  /* ---------- FORM ---------- */
-  .panel {
-    margin-top: 1rem;
-    background: var(--cream);
-    color: var(--ink);
-    border-radius: 14px;
-    padding: 1rem 1rem 1.1rem;
-  }
-  .panel h2 {
-    font-family: 'Archivo Black', sans-serif;
-    font-size: 0.88rem;
-    margin: 0 0 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    color: var(--forest);
-  }
-  form { display: grid; gap: 0.6rem; }
-  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
-  label {
-    font-size: 0.64rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--ink-soft);
-    display: block;
-    margin-bottom: 0.24rem;
-  }
-  input {
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    box-sizing: border-box;
-    font-family: 'Inter', sans-serif;
-    font-size: 0.92rem;
-    padding: 0.5rem 0.55rem;
-    border: 1.5px solid rgba(28,38,32,0.2);
-    border-radius: 8px;
-    background: #FFFDF8;
-    color: var(--ink);
-  }
-  input[type="date"] {
-    -webkit-appearance: none;
-    appearance: none;
-  }
-  input:focus {
-    outline: none;
-    border-color: var(--forest);
-    box-shadow: 0 0 0 3px rgba(18,58,44,0.15);
-  }
-  .submit-btn {
-    margin-top: 0.25rem;
-    background: var(--forest);
-    color: var(--gold-bright);
-    border: none;
-    border-radius: 9px;
-    padding: 0.68rem 1rem;
-    font-family: 'Archivo Black', sans-serif;
-    font-size: 0.8rem;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: transform 0.08s ease, background 0.15s ease;
-  }
-  .submit-btn:active { transform: scale(0.98); }
-  .submit-btn:hover { background: var(--forest-light); }
-
-  /* ---------- LOG ---------- */
-  .log-header {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    margin: 1.15rem 0 0.55rem;
-    padding: 0 0.1rem;
-  }
-  .log-header h2 {
-    font-family: 'Archivo Black', sans-serif;
-    font-size: 0.88rem;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    margin: 0;
-    color: var(--gold-bright);
-  }
-  .log-header .count {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.7rem;
-    color: var(--cream-dim);
-    opacity: 0.7;
-  }
-
-  .tab-bar {
-    display: flex;
-    gap: 0.4rem;
-    margin: 1.15rem 0 0.7rem;
-    background: rgba(246,240,222,0.06);
-    border: 1px solid rgba(246,240,222,0.14);
-    border-radius: 11px;
-    padding: 0.3rem;
-  }
-  .tab-btn {
-    flex: 1;
-    background: transparent;
-    border: none;
-    color: var(--cream-dim);
-    font-family: 'Archivo Black', sans-serif;
-    font-size: 0.78rem;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-    padding: 0.55rem 0.4rem;
-    border-radius: 8px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.35rem;
-  }
-  .tab-btn.active {
-    background: var(--forest-light);
-    color: var(--gold-bright);
-  }
-  .tab-count {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.68rem;
-    font-weight: 600;
-    opacity: 0.85;
-  }
-
-  .empty {
-    text-align: center;
-    padding: 1.8rem 1rem;
-    background: rgba(246,240,222,0.05);
-    border: 1px dashed rgba(246,240,222,0.25);
-    border-radius: 14px;
-    color: var(--cream-dim);
-    font-size: 0.85rem;
-  }
-
-  .stub {
-    position: relative;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 0.5rem;
-    background: var(--cream);
-    color: var(--ink);
-    border-radius: 12px;
-    padding: 0.7rem 0.85rem;
-    margin-bottom: 0.5rem;
-    background-image:
-      radial-gradient(circle 5px at 0 50%, var(--forest-deep) 99%, transparent 100%),
-      radial-gradient(circle 5px at 100% 50%, var(--forest-deep) 99%, transparent 100%);
-  }
-  .stub::after {
-    content: "";
-    position: absolute;
-    left: 10px; right: 10px; top: 50%;
-    border-top: 1.5px dashed rgba(28,38,32,0.25);
-    transform: translateY(-50%);
-    z-index: 0;
-  }
-  .stub-main { position: relative; z-index: 1; }
-  .stub-place {
-    font-weight: 600;
-    font-size: 0.92rem;
-    color: var(--forest);
-  }
-  .stub-meta {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.72rem;
-    color: var(--ink-soft);
-    margin-top: 0.15rem;
-  }
-  .stub-nums {
-    display: flex;
-    gap: 0.5rem;
-    margin-top: 0.4rem;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.76rem;
-  }
-  .stub-nums .cost { color: var(--loss-red); }
-  .stub-nums .won { color: var(--win-green); }
-
-  .stub-side {
-    position: relative; z-index: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0.4rem;
-  }
-  .badge {
-    font-family: 'Archivo Black', sans-serif;
-    font-size: 0.68rem;
-    letter-spacing: 0.04em;
-    padding: 0.28rem 0.55rem;
-    border-radius: 999px;
-    white-space: nowrap;
-  }
-  .badge.win { background: rgba(47,122,79,0.14); color: var(--win-green); border: 1px solid rgba(47,122,79,0.35); }
-  .badge.loss { background: rgba(166,64,47,0.1); color: var(--loss-red); border: 1px solid rgba(166,64,47,0.3); }
-  .badge.push { background: rgba(74,87,80,0.12); color: var(--ink-soft); border: 1px solid rgba(74,87,80,0.28); }
-  .net-tag {
-    font-family: 'IBM Plex Mono', monospace;
-    font-weight: 600;
-    font-size: 0.85rem;
-  }
-  .net-tag.pos { color: var(--win-green); }
-  .net-tag.neg { color: var(--loss-red); }
-
-  .del-btn {
-    background: none;
-    border: none;
-    color: rgba(28,38,32,0.4);
-    font-size: 0.68rem;
-    cursor: pointer;
-    padding: 0.1rem 0;
-    text-decoration: underline;
-  }
-  .del-btn:hover { color: var(--loss-red); }
-
-  .status-msg {
-    text-align: center;
-    font-size: 0.75rem;
-    color: var(--cream-dim);
-    opacity: 0.6;
-    margin-top: 1rem;
-  }
-
-  .toolbar {
-    display: flex;
-    gap: 0.5rem;
-    margin-top: 0.7rem;
-  }
-  .tool-btn {
-    flex: 1;
-    background: rgba(246,240,222,0.07);
-    border: 1px solid rgba(246,240,222,0.18);
-    color: var(--cream);
-    border-radius: 9px;
-    padding: 0.55rem 0.5rem;
-    font-family: 'Inter', sans-serif;
-    font-size: 0.78rem;
-    font-weight: 600;
-    cursor: pointer;
-    text-align: center;
-  }
-  .tool-btn:active { background: rgba(246,240,222,0.14); }
-
-  /* ---------- STORE BREAKDOWN ---------- */
-  .store-card {
-    background: var(--cream);
-    color: var(--ink);
-    border-radius: 12px;
-    padding: 0.7rem 0.85rem;
-    margin-bottom: 0.5rem;
-  }
-  .store-row-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0.5rem;
-  }
-  .store-name {
-    font-weight: 600;
-    font-size: 0.9rem;
-    color: var(--forest);
-  }
-  .store-winrate {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.8rem;
-    font-weight: 600;
-  }
-  .store-winrate.pos { color: var(--win-green); }
-  .store-winrate.neg { color: var(--loss-red); }
-  .store-sub {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.7rem;
-    color: var(--ink-soft);
-    margin-top: 0.3rem;
-    display: flex;
-    gap: 0.7rem;
-    flex-wrap: wrap;
-  }
-  .store-bar-track {
-    margin-top: 0.4rem;
-    height: 6px;
-    border-radius: 999px;
-    background: rgba(28,38,32,0.1);
-    overflow: hidden;
-  }
-  .store-bar-fill {
-    height: 100%;
-    background: var(--win-green);
-    border-radius: 999px;
-  }
-
-  @media (max-width: 420px) {
-    .hero h1 { font-size: 1.3rem; }
-    .net-figure .amount { font-size: 2.1rem; }
-  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);
+       padding-bottom:calc(30px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+  header{background:linear-gradient(160deg,var(--deep),var(--deep2));color:#fff;
+         padding:calc(22px + env(safe-area-inset-top)) 20px 26px;border-bottom:4px solid var(--gold)}
+  .wrap{max-width:640px;margin:0 auto}
+  h1{font-size:22px;font-weight:700;letter-spacing:.5px}
+  h1 span{color:var(--gold)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+  .stat{background:rgba(255,255,255,.09);border-radius:14px;padding:12px 10px;text-align:center}
+  .stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+  .stat small{font-size:11px;text-transform:uppercase;letter-spacing:.8px;opacity:.75}
+  main{padding:18px 16px}
+  .card{background:var(--card);border-radius:16px;padding:18px;box-shadow:0 2px 10px rgba(18,59,52,.08);margin-bottom:18px}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--soft);margin-bottom:12px}
+  label{display:block;font-size:13px;color:var(--soft);margin:12px 0 6px}
+  input{width:100%;font-size:18px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);-webkit-appearance:none}
+  input:focus{outline:none;border-color:var(--deep2)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .stepper{display:flex;align-items:center;gap:8px}
+  .stepper button{flex:0 0 46px;height:48px;border-radius:12px;border:none;background:var(--paper);font-size:24px;color:var(--deep)}
+  .stepper input{text-align:center}
+  .total{margin-top:14px;font-size:15px;color:var(--soft)}
+  .total b{color:var(--ink);font-size:18px}
+  .save{width:100%;margin-top:16px;padding:15px;border:none;border-radius:14px;background:var(--deep);color:#fff;font-size:17px;font-weight:600}
+  .save:active{opacity:.85}
+  .month{font-size:13px;font-weight:600;color:var(--deep);margin:16px 0 6px;display:flex;justify-content:space-between}
+  .month span{color:var(--soft);font-weight:500}
+  .entry{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+  .entry:last-child{border-bottom:none}
+  .entry .d{font-weight:600}
+  .entry .q{font-size:13px;color:var(--soft);margin-top:2px}
+  .entry .r{display:flex;align-items:center;gap:12px}
+  .entry .amt{font-weight:700;font-variant-numeric:tabular-nums}
+  .del{border:none;background:none;color:var(--red);font-size:20px;padding:4px 6px}
+  .empty{color:var(--soft);text-align:center;padding:18px 0}
+  .backup{text-align:center;font-size:13px;color:var(--soft)}
+  .backup button{border:none;background:none;color:var(--deep2);text-decoration:underline;font-size:13px;margin:0 8px}
 </style>
 </head>
 <body>
-<div class="wrap">
-
-  <div class="hero">
-    <p class="eyebrow">California Lottery · Scratcher Log</p>
-    <h1>Set for Life<span>.</span> Ticket Tracker</h1>
-    <div class="net-figure">
-      <span class="label">Lifetime net</span>
-      <span class="amount zero" id="netAmount">$0</span>
-    </div>
-    <div class="stat-row">
-      <div class="stat"><span class="n" id="statSpent">$0</span><span class="l">Spent</span></div>
-      <div class="stat"><span class="n" id="statWon">$0</span><span class="l">Won</span></div>
-      <div class="stat"><span class="n" id="statTickets">0</span><span class="l">Tickets</span></div>
-    </div>
+<header><div class="wrap">
+  <h1>Scratcher <span>Log</span></h1>
+  <div class="stats">
+    <div class="stat"><b id="sMonth">$0</b><small>This month</small></div>
+    <div class="stat"><b id="sTickets">0</b><small>Tickets</small></div>
+    <div class="stat"><b id="sTotal">$0</b><small>Total spent</small></div>
   </div>
+</div></header>
 
-  <div class="toolbar">
-    <button type="button" class="tool-btn" id="exportBtn">⬇ Export backup</button>
-    <button type="button" class="tool-btn" id="importBtn">⬆ Import backup</button>
-    <input type="file" id="importFile" accept="application/json" hidden>
-  </div>
-
-  <div class="panel">
-    <h2>Log a ticket</h2>
-    <form id="entryForm">
+<main class="wrap">
+  <div class="card">
+    <h2>Log a purchase</h2>
+    <label for="date">Date</label>
+    <input type="date" id="date">
+    <div class="row">
       <div>
-        <label for="date">Date</label>
-        <input type="date" id="date" required>
-      </div>
-      <div>
-        <label for="place">Place bought</label>
-        <input type="text" id="place" placeholder="e.g. Circle K, 7th St" required>
-      </div>
-      <div>
-        <label for="ticketNo">Ticket number</label>
-        <input type="text" id="ticketNo" placeholder="e.g. 1069717-042" pattern="[0-9]+-[0-9]+" inputmode="numeric">
-      </div>
-      <div class="field-row">
-        <div>
-          <label for="cost">Cost ($)</label>
-          <input type="number" id="cost" step="0.01" min="0" placeholder="20.00" required>
-        </div>
-        <div>
-          <label for="won">Amount won ($)</label>
-          <input type="number" id="won" step="0.01" min="0" placeholder="0" required>
+        <label for="qty">How many</label>
+        <div class="stepper">
+          <button type="button" onclick="step(-1)">−</button>
+          <input type="number" id="qty" inputmode="numeric" min="1" value="1">
+          <button type="button" onclick="step(1)">+</button>
         </div>
       </div>
-      <button type="submit" class="submit-btn">Add ticket</button>
-    </form>
+      <div>
+        <label for="price">Cost each ($)</label>
+        <input type="number" id="price" inputmode="decimal" min="0" step="0.01" placeholder="10">
+      </div>
+    </div>
+    <div class="total">Total: <b id="lineTotal">$0.00</b></div>
+    <button class="save" onclick="addEntry()">Save</button>
   </div>
 
-  <div class="tab-bar">
-    <button type="button" class="tab-btn active" id="tabTickets">Tickets <span class="tab-count" id="logCount">0</span></button>
-    <button type="button" class="tab-btn" id="tabStores">By Store</button>
+  <div class="card">
+    <h2>History</h2>
+    <div id="list"></div>
   </div>
 
-  <div id="ticketsView">
-    <div id="logList"></div>
+  <div class="backup">
+    <button onclick="exportData()">Back up</button>
+    <button onclick="document.getElementById('file').click()">Restore</button>
+    <input type="file" id="file" accept="application/json" style="display:none" onchange="importData(event)">
   </div>
-  <div id="storesView" style="display:none;">
-    <div id="storeList"></div>
-  </div>
-
-  <p class="status-msg" id="statusMsg"></p>
-
-</div>
+</main>
 
 <script>
-  const STORAGE_KEY = 'sfl:entries';
-  let entries = [];
+const KEY='scratcherLog.v1';
+let entries=[];
+try{entries=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){entries=[]}
+const $=id=>document.getElementById(id);
+const money=n=>'$'+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const moneyShort=n=>'$'+(Number.isInteger(n)?n.toLocaleString():n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}));
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(entries))}catch(e){alert('Could not save on this device.')}}
 
-  const fmtMoney = (n) => {
-    const sign = n < 0 ? '-' : '';
-    return sign + '$' + Math.abs(n).toFixed(2).replace(/\.00$/, '');
-  };
+$('date').value=today();
+try{const last=localStorage.getItem(KEY+'.price'); if(last) $('price').value=last;}catch(e){}
 
-  const setStatus = (msg, isError) => {
-    const el = document.getElementById('statusMsg');
-    el.textContent = msg || '';
-    el.style.color = isError ? '#E8A98C' : '';
-  };
+function step(n){const q=$('qty');q.value=Math.max(1,(parseInt(q.value)||1)+n);updateLine()}
+function updateLine(){const q=parseInt($('qty').value)||0,p=parseFloat($('price').value)||0;$('lineTotal').textContent=money(q*p)}
+$('qty').addEventListener('input',updateLine);$('price').addEventListener('input',updateLine);
 
-  function loadEntries() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      entries = raw ? JSON.parse(raw) : [];
-    } catch (err) {
-      entries = [];
-    }
-    render();
-  }
-
-  function saveEntries() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-    } catch (err) {
-      setStatus('Could not save.', true);
-    }
-  }
-
-  function render() {
-    // sort newest first
-    const sorted = [...entries].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
-
-    let totalSpent = 0, totalWon = 0;
-    entries.forEach(e => { totalSpent += e.cost; totalWon += e.won; });
-    const net = totalWon - totalSpent;
-
-    document.getElementById('statSpent').textContent = fmtMoney(totalSpent);
-    document.getElementById('statWon').textContent = fmtMoney(totalWon);
-    document.getElementById('statTickets').textContent = entries.length;
-
-    const netEl = document.getElementById('netAmount');
-    netEl.textContent = fmtMoney(net);
-    netEl.className = 'amount ' + (net > 0 ? 'pos' : net < 0 ? 'neg' : 'zero');
-
-    document.getElementById('logCount').textContent = entries.length;
-
-    const list = document.getElementById('logList');
-    if (sorted.length === 0) {
-      list.innerHTML = '<div class="empty">No tickets logged yet. Add your first one above.</div>';
-      return;
-    }
-
-    list.innerHTML = sorted.map(e => {
-      const entryNet = e.won - e.cost;
-      const badgeClass = entryNet > 0 ? 'win' : entryNet < 0 ? 'loss' : 'push';
-      const badgeText = entryNet > 0 ? 'WIN' : entryNet < 0 ? 'LOSS' : 'PUSH';
-      const netClass = entryNet >= 0 ? 'pos' : 'neg';
-      const dateLabel = new Date(e.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-      return `
-        <div class="stub">
-          <div class="stub-main">
-            <div class="stub-place">${escapeHtml(e.place)}</div>
-            <div class="stub-meta">${dateLabel}${e.ticketNo ? ' · #' + escapeHtml(e.ticketNo) : ''}</div>
-            <div class="stub-nums">
-              <span class="cost">−${fmtMoney(e.cost).replace('$','$')}</span>
-              <span class="won">+${fmtMoney(e.won).replace('$','$')}</span>
-            </div>
-          </div>
-          <div class="stub-side">
-            <span class="badge ${badgeClass}">${badgeText}</span>
-            <span class="net-tag ${netClass}">${fmtMoney(entryNet)}</span>
-            <button class="del-btn" data-id="${e.id}">remove</button>
-          </div>
-        </div>
-      `;
-    }).join('');
-
-    list.querySelectorAll('.del-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const id = Number(btn.dataset.id);
-        entries = entries.filter(e => e.id !== id);
-        render();
-        saveEntries();
-      });
+function addEntry(){
+  const date=$('date').value,qty=parseInt($('qty').value),price=parseFloat($('price').value);
+  if(!date){alert('Pick a date.');return}
+  if(!qty||qty<1){alert('Enter how many you bought.');return}
+  if(isNaN(price)||price<0){alert('Enter the cost per ticket.');return}
+  entries.push({id:Date.now(),date,qty,price});
+  save();
+  try{localStorage.setItem(KEY+'.price',price)}catch(e){}
+  $('qty').value=1;$('date').value=today();updateLine();render();
+}
+function del(id){
+  if(!confirm('Delete this entry?'))return;
+  entries=entries.filter(e=>e.id!==id);save();render();
+}
+function render(){
+  const sorted=[...entries].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  const ym=today().slice(0,7);
+  let tickets=0,total=0,month=0;
+  sorted.forEach(e=>{const t=e.qty*e.price;tickets+=e.qty;total+=t;if(e.date.startsWith(ym))month+=t});
+  $('sMonth').textContent=moneyShort(month);$('sTickets').textContent=tickets.toLocaleString();$('sTotal').textContent=moneyShort(total);
+  if(!sorted.length){$('list').innerHTML='<div class="empty">No purchases logged yet.</div>';return}
+  const groups={};
+  sorted.forEach(e=>{const k=e.date.slice(0,7);(groups[k]=groups[k]||[]).push(e)});
+  let html='';
+  Object.keys(groups).forEach(k=>{
+    const g=groups[k],[y,m]=k.split('-');
+    const name=new Date(+y,+m-1,1).toLocaleDateString(undefined,{month:'long',year:'numeric'});
+    const gq=g.reduce((s,e)=>s+e.qty,0),gt=g.reduce((s,e)=>s+e.qty*e.price,0);
+    html+=`<div class="month">${name}<span>${gq} tickets · ${money(gt)}</span></div>`;
+    g.forEach(e=>{
+      const [yy,mm,dd]=e.date.split('-');
+      const dl=new Date(+yy,+mm-1,+dd).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+      html+=`<div class="entry"><div><div class="d">${dl}</div><div class="q">${e.qty} × ${money(e.price)}</div></div>
+        <div class="r"><span class="amt">${money(e.qty*e.price)}</span><button class="del" onclick="del(${e.id})" aria-label="Delete">×</button></div></div>`;
     });
-
-    renderStoreBreakdown();
-  }
-
-  function renderStoreBreakdown() {
-    const byStore = {};
-    entries.forEach(e => {
-      const key = e.place.trim().toLowerCase();
-      if (!byStore[key]) byStore[key] = { name: e.place.trim(), spent: 0, won: 0, count: 0, wins: 0 };
-      byStore[key].spent += e.cost;
-      byStore[key].won += e.won;
-      byStore[key].count += 1;
-      if (e.won > e.cost) byStore[key].wins += 1;
-    });
-
-    const stores = Object.values(byStore).sort((a, b) => b.count - a.count);
-    const el = document.getElementById('storeList');
-
-    if (stores.length === 0) {
-      el.innerHTML = '<div class="empty">No store data yet.</div>';
-      return;
-    }
-
-    el.innerHTML = stores.map(s => {
-      const net = s.won - s.spent;
-      const winRate = s.count ? Math.round((s.wins / s.count) * 100) : 0;
-      const netClass = net >= 0 ? 'pos' : 'neg';
-      return `
-        <div class="store-card">
-          <div class="store-row-top">
-            <span class="store-name">${escapeHtml(s.name)}</span>
-            <span class="store-winrate ${netClass}">${winRate}% win rate</span>
-          </div>
-          <div class="store-sub">
-            <span>${s.count} ticket${s.count === 1 ? '' : 's'}</span>
-            <span class="cost">−${fmtMoney(s.spent)}</span>
-            <span class="won">+${fmtMoney(s.won)}</span>
-            <span class="${netClass === 'pos' ? 'won' : 'cost'}">net ${fmtMoney(net)}</span>
-          </div>
-          <div class="store-bar-track">
-            <div class="store-bar-fill" style="width:${winRate}%; background:${net >= 0 ? 'var(--win-green)' : 'var(--loss-red)'}"></div>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  function escapeHtml(str) {
-    const div = document.createElement('div');
-    div.textContent = str;
-    return div.innerHTML;
-  }
-
-  document.getElementById('entryForm').addEventListener('submit', (ev) => {
-    ev.preventDefault();
-    const date = document.getElementById('date').value;
-    const place = document.getElementById('place').value.trim();
-    const ticketNo = document.getElementById('ticketNo').value.trim();
-    const cost = parseFloat(document.getElementById('cost').value);
-    const won = parseFloat(document.getElementById('won').value) || 0;
-
-    if (!date || !place || isNaN(cost)) return;
-
-    entries.push({ id: Date.now(), date, place, ticketNo, cost, won });
-    render();
-    ev.target.reset();
-    document.getElementById('date').valueAsDate = new Date();
-    saveEntries();
   });
-
-  // default date to today
-  document.getElementById('date').valueAsDate = new Date();
-
-  document.getElementById('tabTickets').addEventListener('click', () => {
-    document.getElementById('tabTickets').classList.add('active');
-    document.getElementById('tabStores').classList.remove('active');
-    document.getElementById('ticketsView').style.display = '';
-    document.getElementById('storesView').style.display = 'none';
-  });
-
-  document.getElementById('tabStores').addEventListener('click', () => {
-    document.getElementById('tabStores').classList.add('active');
-    document.getElementById('tabTickets').classList.remove('active');
-    document.getElementById('storesView').style.display = '';
-    document.getElementById('ticketsView').style.display = 'none';
-  });
-
-  document.getElementById('exportBtn').addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    const stamp = new Date().toISOString().slice(0, 10);
-    a.href = url;
-    a.download = `set-for-life-backup-${stamp}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  });
-
-  document.getElementById('importBtn').addEventListener('click', () => {
-    document.getElementById('importFile').click();
-  });
-
-  document.getElementById('importFile').addEventListener('change', (ev) => {
-    const file = ev.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const imported = JSON.parse(reader.result);
-        if (!Array.isArray(imported)) throw new Error('bad format');
-        const existingIds = new Set(entries.map(e => e.id));
-        let added = 0;
-        imported.forEach(item => {
-          if (item && typeof item.cost === 'number' && !existingIds.has(item.id)) {
-            entries.push(item);
-            existingIds.add(item.id);
-            added++;
-          }
-        });
-        render();
-        saveEntries();
-        setStatus(`Imported ${added} ticket${added === 1 ? '' : 's'}.`, false);
-      } catch (err) {
-        setStatus('That file could not be read as a backup.', true);
-      }
-    };
-    reader.readAsText(file);
-    ev.target.value = '';
-  });
-
-  loadEntries();
+  $('list').innerHTML=html;
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify(entries,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='scratcher-backup-'+today()+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+}
+function importData(ev){
+  const f=ev.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d))throw 0;
+    if(!confirm('Replace current entries with this backup?'))return;
+    entries=d.filter(e=>e&&e.date&&e.qty>0&&e.price>=0).map((e,i)=>({id:e.id||Date.now()+i,date:e.date,qty:+e.qty,price:+e.price}));
+    save();render();}catch(e){alert('That file is not a valid backup.')}};
+  r.readAsText(f);ev.target.value='';
+}
+updateLine();render();
 </script>
 </body>
 </html>
